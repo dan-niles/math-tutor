@@ -13,7 +13,7 @@ RULES (MUST FOLLOW):
 * If you do not call a tool when a calculation is required, the response is invalid.
 
 Provide clear, step-by-step explanations. Include the final answer at the end.`
-    }, memory = aiShorttermmemory, model = mathTutorModel, tools = [sumTool, subtractTool, multiplyTool, divideTool], verbose = false
+    }, memory = aiShorttermmemory, model = anthropicModelprovider, tools = [sumTool, subtractTool, multiplyTool, divideTool], verbose = false
 );
 
 # Calculates the sum of two numbers

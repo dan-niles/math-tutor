@@ -1,3 +1,3 @@
-import ballerina/ai;
+import ballerinax/ai.anthropic;
 
-final ai:Wso2ModelProvider mathTutorModel = check ai:getDefaultModelProvider();
+final anthropic:ModelProvider anthropicModelprovider = check new (string `${anthropicKey}`, "claude-haiku-5-5");
