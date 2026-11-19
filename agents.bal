@@ -1,4 +1,5 @@
 import ballerina/ai;
+import ballerina/mcp.v2 as mcpv2;
 
 final ai:Agent mathTutorAgent = check new (
     systemPrompt = {
@@ -13,7 +14,7 @@ RULES (MUST FOLLOW):
 * If you do not call a tool when a calculation is required, the response is invalid.
 
 Provide clear, step-by-step explanations. Include the final answer at the end.`
-    }, memory = aiShorttermmemory, model = anthropicModelprovider, tools = [sumTool, subtractTool, multiplyTool, divideTool], verbose = false
+    }, memory = aiShorttermmemory, model = check ai:getDefaultModelProvider(), tools = [sumTool, subtractTool, multiplyTool, divideTool, pixelGustEnvironmentalData], verbose = false
 );
 
 # Calculates the sum of two numbers
@@ -69,3 +70,28 @@ isolated function divideTool(float num1, float num2) returns float {
 final ai:ShortTermMemory aiShorttermmemory = check new (aiInmemoryshorttermmemorystore);
 
 final ai:InMemoryShortTermMemoryStore aiInmemoryshorttermmemorystore = check new (20);
+
+@display {label: "PixelGust Environmental Data"}
+isolated class PixelGustEnvironmentalDataToolkit {
+    *ai:McpBaseToolKit;
+    private final mcpv2:StreamableHttpClient mcpClient;
+    private final readonly & ai:ToolConfig[] tools;
+
+    public isolated function init(string serverUrl, mcpv2:Implementation info = {name: "MCP", version: "1.0.0"},
+            *mcpv2:StreamableHttpClientConfig config) returns ai:Error? {
+        do {
+            self.mcpClient = check new mcpv2:StreamableHttpClient(serverUrl, config);
+            self.tools = check ai:getPermittedMcpToolConfigs(self.mcpClient, info, self.callTool).cloneReadOnly();
+        } on fail error e {
+            return error ai:Error("Failed to initialize MCP toolkit", e);
+        }
+    }
+
+    public isolated function getTools() returns ai:ToolConfig[] => self.tools;
+
+    @ai:AgentTool
+    public isolated function callTool(mcpv2:CallToolParams params) returns mcpv2:CallToolResult|error {
+        return self.mcpClient->callTool(params);
+    }
+}
+
