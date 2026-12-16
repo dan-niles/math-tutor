@@ -1,12 +1,12 @@
-import ballerina/ai;
 import ballerina/http;
+import ballerinax/amp;
 
-listener ai:Listener MathTutorListener = new (listenOn = check http:getDefaultListener());
+listener amp:Listener MathTutorListener = new (listenOn = 8000);
 
-service /MathTutor on MathTutorListener {
-    resource function post chat(@http:Payload ai:ChatReqMessage request) returns ai:ChatRespMessage|error {
-        string stringResult = check mathTutorAgent.run(request.message, request.sessionId);
-
-        return {message: stringResult};
+service amp:ChatService / on MathTutorListener {
+    resource function post chat(@http:Payload amp:ChatRequest request)
+            returns amp:ChatResponse|error {
+        string reply = check mathTutorAgent.run(request.message, request.sessionId);
+        return {response: reply};
     }
 }

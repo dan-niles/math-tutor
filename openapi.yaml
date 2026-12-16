@@ -24,15 +24,15 @@ components:
     ChatRequest:
       type: object
       required:
-        - sessionId
+        - session_id
         - message
       properties:
-        sessionId:
+        session_id:
           type: string
         message:
           type: string
     ChatResponse:
       type: object
       properties:
-        message:
+        response:
           type: string
